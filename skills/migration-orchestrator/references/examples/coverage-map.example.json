@@ -1,0 +1,51 @@
+{
+  "_comment": "STEP 6 output example (06-migration/coverage-map.json) — the correctness+completeness proof. Plan Approved requires uncoveredRules AND unmappedRules both empty.",
+  "workflowId": "service-synchronization",
+  "rows": [
+    {
+      "ruleAnchorId": "RULE-sync-auth-2fa",
+      "testcases": ["services.sync.auth-denied"],
+      "targetUnit": "ServicesController + [Authorize] policy \"require-2fa\"",
+      "mapping": "NestJS Guard -> ASP.NET Core authorization policy",
+      "status": "planned"
+    },
+    {
+      "ruleAnchorId": "RULE-sync-status-transition",
+      "testcases": ["services.sync.success", "services.sync.partial-failure", "services.sync.cluster-update-failure"],
+      "targetUnit": "ServiceSyncService.SyncServicesAsync (status compute)",
+      "mapping": "Injectable service -> Application service",
+      "status": "planned"
+    },
+    {
+      "ruleAnchorId": "RULE-sync-per-target-fanout",
+      "testcases": ["services.sync.success", "services.sync.partial-failure"],
+      "targetUnit": "ServiceSyncService.SyncServicesAsync (nested loop)",
+      "mapping": "for-of nested loop -> foreach nested loop",
+      "status": "planned"
+    },
+    {
+      "ruleAnchorId": "RULE-sync-history-persist-both",
+      "testcases": ["services.sync.success", "services.sync.partial-failure"],
+      "targetUnit": "ServiceSyncService.SyncSingleAsync + SyncHistory EF entity",
+      "mapping": "TypeORM repository.save -> DbContext.SyncHistory.Add/SaveChanges",
+      "status": "planned"
+    },
+    {
+      "ruleAnchorId": "RULE-sync-synthetic-id-fallback",
+      "testcases": ["services.sync.synthetic-id"],
+      "targetUnit": "ServiceSyncService.ResolveSourceServiceAsync (UUID regex + adapter fallback)",
+      "mapping": "regex + clusterAdapterFactory -> Guid.TryParse + IClusterWorkloadClient",
+      "status": "planned"
+    },
+    {
+      "ruleAnchorId": "RULE-sync-source-not-found",
+      "testcases": ["services.sync.source-service-not-found"],
+      "targetUnit": "ServiceSyncService.ResolveSourceServiceAsync (throw NotFound)",
+      "mapping": "NotFoundException -> NotFoundException / ProblemDetails 404",
+      "status": "planned"
+    }
+  ],
+  "uncoveredRules": [],
+  "unmappedRules": [],
+  "tooling": ["graph_mcp:compute_scc", "graph_mcp:topological_sort", "graph_mcp:plan_function_dependency_order"]
+}

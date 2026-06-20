@@ -1,0 +1,55 @@
+{
+  "_comment": "STEP 5 output example (05-tests/golden-cases/services.sync.success.json). Matches the http-golden-runner contract (see runtime-and-runners.md). ruleAnchorId links back to the spec for traceability/coverage.",
+  "id": "services.sync.success",
+  "behaviorId": "services.sync.success",
+  "ruleAnchorId": "RULE-sync-status-transition",
+  "workflowId": "service-synchronization",
+  "kind": "golden-api",
+  "seed": {
+    "database": {
+      "services": [
+        { "id": "service-1", "name": "api", "app_instance_id": "source-instance-1", "image_tag": "api:v2", "workload_type": "Deployment" }
+      ],
+      "app_instances": [
+        { "id": "source-instance-1", "environment_id": "env-source", "cluster": "local", "namespace": "default" },
+        { "id": "target-instance-1", "environment_id": "env-target", "cluster": "local", "namespace": "prod" }
+      ],
+      "sync_operations": [],
+      "sync_history": []
+    },
+    "externalMocks": {
+      "clusterAdapter": { "updateWorkloadImage": { "success": true } }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/services/sync",
+    "auth": "admin-with-2fa",
+    "headers": { "content-type": "application/json" },
+    "body": {
+      "sourceEnvironmentId": "env-source",
+      "targetEnvironmentId": "env-target",
+      "serviceIds": ["service-1"],
+      "targetAppInstanceIds": ["target-instance-1"]
+    }
+  },
+  "expected": {
+    "status": 200,
+    "body": { "contains": ["id", "status", "startTime", "endTime", "results"] },
+    "database": [
+      "sync_operations row status becomes completed",
+      "sync_history row written with status success"
+    ],
+    "externalCalls": ["ClusterAdapter.updateWorkloadImage"]
+  },
+  "comparison": {
+    "ignoreFields": ["id", "createdAt", "updatedAt", "startTime", "endTime"],
+    "normalize": ["url-origin", "date-time"]
+  },
+  "validation": "live",
+  "evidence": [
+    "source_file:apps/backend/src/modules/services/services.service/sync-services.ts",
+    "source_file:apps/backend/src/modules/services/services.service/sync-single-service.ts"
+  ],
+  "_sideEffectNote": "The HTTP runner only checks status + body-key presence. The database[] and externalCalls[] assertions above must be verified from the mock-runtime store / a read-only introspection endpoint; otherwise mark the case sideEffects: unverified."
+}

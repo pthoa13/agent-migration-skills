@@ -1,0 +1,49 @@
+{
+  "_comment": "STEP 3 output example (02-spec/<workflow>.workflow.json). Living-docs-ready: each rule/endpoint has a stable anchorId.",
+  "id": "service-synchronization",
+  "name": "Service Synchronization",
+  "intent": "Synchronize service workload images across target app instances and record operation/history outcomes.",
+  "confidence": "high",
+  "sourceStack": "NodeJS/NestJS/TypeScript",
+  "target": { "stack": "csharp", "framework": "ASP.NET Core Web API" },
+  "actors": ["authenticated-user-with-2fa"],
+  "preconditions": ["JWT is valid", "2FA requirement is satisfied"],
+  "rules": [
+    { "anchorId": "RULE-sync-auth-2fa", "statement": "All sync endpoints require JWT + 2FA.",
+      "evidence": ["source_file:apps/backend/src/modules/services/services.controller.ts"], "confidence": "high" },
+    { "anchorId": "RULE-sync-status-transition", "statement": "Operation ends completed | partial | failed based on per-target results.",
+      "evidence": ["source_file:apps/backend/src/modules/services/services.service/sync-services.ts"], "confidence": "high" },
+    { "anchorId": "RULE-sync-per-target-fanout", "statement": "Each selected service syncs to each selected target app instance.",
+      "evidence": ["graph_mcp:find_paths:ServicesService::syncServices->syncSingleService"], "confidence": "high" },
+    { "anchorId": "RULE-sync-history-persist-both", "statement": "Success and failure per-target attempts both persist to SyncHistory.",
+      "evidence": ["source_file:apps/backend/src/modules/services/services.service/sync-single-service.ts"], "confidence": "high" },
+    { "anchorId": "RULE-sync-synthetic-id-fallback", "statement": "Synthetic id '<appInstanceId>-<serviceName>' resolved via source cluster adapter when not a DB UUID.",
+      "evidence": ["source_file:apps/backend/src/modules/services/services.service/sync-single-service.ts"], "confidence": "high" },
+    { "anchorId": "RULE-sync-source-not-found", "statement": "Unresolvable source service raises NotFoundException for that service.",
+      "evidence": ["source_file:apps/backend/src/modules/services/services.service/sync-single-service.ts"], "confidence": "high" }
+  ],
+  "api": {
+    "basePath": "/api/services",
+    "auth": ["JwtAuthGuard", "Require2FAGuard"],
+    "endpoints": [
+      { "anchorId": "API-post-sync", "method": "POST", "path": "/api/services/sync",
+        "operation": "post_sync", "responses": [200, 400],
+        "evidence": ["source_file:apps/backend/src/modules/services/services.controller.ts"] },
+      { "anchorId": "API-get-sync-history", "method": "GET", "path": "/api/services/sync/history",
+        "operation": "get_sync_history", "responses": [200],
+        "evidence": ["source_file:apps/backend/src/modules/services/services.controller.ts"] },
+      { "anchorId": "API-get-compare", "method": "GET", "path": "/api/services/compare",
+        "operation": "get_compare", "responses": [200],
+        "evidence": ["source_file:apps/backend/src/modules/services/services.controller.ts"] }
+    ]
+  },
+  "domain": {
+    "primaryEntity": "Service",
+    "relatedEntities": ["SyncOperation", "SyncHistory", "AppInstance"]
+  },
+  "externalDependencies": ["Kubernetes API", "Rancher API", "Cluster Adapter (ClusterAdapterFactory)"],
+  "openQuestions": [
+    "Confirm whether partial sync returns HTTP 200 with status partial or a non-2xx response.",
+    "Confirm exact ordering of results array (characterization test will pin it)."
+  ]
+}

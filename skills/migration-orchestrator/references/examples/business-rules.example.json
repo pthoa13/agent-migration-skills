@@ -1,0 +1,64 @@
+{
+  "_comment": "STEP 2 output example (01-knowledge/business-rules.json) for workflow service-synchronization. Evidence labels are illustrative of the format.",
+  "workflowId": "service-synchronization",
+  "rules": [
+    {
+      "id": "RULE-sync-auth-2fa",
+      "statement": "All service synchronization endpoints require a valid JWT and a satisfied 2FA requirement.",
+      "mechanism": "JwtAuthGuard + Require2FAGuard applied at the controller",
+      "evidence": [
+        "graph_mcp:get_node_details:ServicesController",
+        "source_file:apps/backend/src/modules/services/services.controller.ts"
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "RULE-sync-status-transition",
+      "statement": "A sync operation starts pending and finishes completed (all targets ok), partial (some failed), or failed (all failed).",
+      "mechanism": "status computed after the per-target loop in syncServices, then persisted to SyncOperation",
+      "evidence": [
+        "graph_mcp:query_subgraph:ServicesService::syncServices",
+        "source_file:apps/backend/src/modules/services/services.service/sync-services.ts"
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "RULE-sync-per-target-fanout",
+      "statement": "Every selected service is synchronized to every selected target app instance (cartesian fan-out).",
+      "mechanism": "nested loop over serviceIds x targetAppInstanceIds calling syncSingleService",
+      "evidence": ["graph_mcp:find_paths:ServicesService::syncServices->syncSingleService"],
+      "confidence": "high"
+    },
+    {
+      "id": "RULE-sync-history-persist-both",
+      "statement": "Both successful and failed per-target attempts are written to SyncHistory.",
+      "mechanism": "syncSingleService writes a SyncHistory row on success and in the catch path",
+      "evidence": [
+        "graph_mcp:query_subgraph:ServicesService::syncSingleService",
+        "source_file:apps/backend/src/modules/services/services.service/sync-single-service.ts"
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "RULE-sync-synthetic-id-fallback",
+      "statement": "If a serviceId is not a real UUID found in DB, a synthetic id of form '<appInstanceId>-<serviceName>' is resolved by querying the source cluster adapter.",
+      "mechanism": "UUID regex + length>36 check; falls back to clusterAdapterFactory.createAdapter(...).getDeployments()",
+      "evidence": ["source_file:apps/backend/src/modules/services/services.service/sync-single-service.ts"],
+      "confidence": "high"
+    },
+    {
+      "id": "RULE-sync-workload-normalize",
+      "statement": "workloadType is normalized to lowercase with a trailing 's' removed before the cluster update.",
+      "mechanism": "sourceService.workloadType.toLowerCase().replace(/s$/,'') default 'deployment'",
+      "evidence": ["source_file:apps/backend/src/modules/services/services.service/sync-single-service.ts"],
+      "confidence": "high"
+    },
+    {
+      "id": "RULE-sync-source-not-found",
+      "statement": "If the source service cannot be resolved (DB nor synthetic), a NotFoundException is raised for that service.",
+      "mechanism": "throw new NotFoundException(`Source service not found: ${serviceId}`)",
+      "evidence": ["source_file:apps/backend/src/modules/services/services.service/sync-single-service.ts"],
+      "confidence": "high"
+    }
+  ]
+}
