@@ -1,11 +1,12 @@
 {
   "name": "agent-migration-skills",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Portable migration agents and skills installer for Claude Code, GitHub Copilot, and compatible agent hosts.",
   "type": "module",
   "bin": {
     "agent-migration-skills": "bin/agent-migration-skills.mjs",
-    "migration-skills": "bin/agent-migration-skills.mjs"
+    "migration-skills": "bin/agent-migration-skills.mjs",
+    "migration-copilot": "tools/migration-copilot/bin/migration-copilot.mjs"
   },
   "files": [
     "agents",

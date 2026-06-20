@@ -83,7 +83,7 @@ test('install can include deterministic migration runner tools', async () => {
   }
 });
 
-test('install includes migration-copilot registry metadata but not the unreleased full CLI', async () => {
+test('install includes the generic migration-copilot CLI, registry, runners, source, and tests', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'agent-migration-skills-'));
 
   try {
@@ -101,8 +101,9 @@ test('install includes migration-copilot registry metadata but not the unrelease
 
     assert.equal(agentsRegistry.agents.some((agent) => agent.id === 'migration_orchestrator'), true);
     assert.equal(skillsRegistry.skills.some((skill) => skill.id === 'migration-codegen'), true);
-    assert.equal(await pathMissing(join(cwd, 'tools', 'migration-copilot', 'bin', 'migration-copilot.mjs')), true);
-    assert.equal(await pathMissing(join(cwd, 'tools', 'migration-copilot', 'src', 'cli.mjs')), true);
+    assert.equal(await pathMissing(join(cwd, 'tools', 'migration-copilot', 'bin', 'migration-copilot.mjs')), false);
+    assert.equal(await pathMissing(join(cwd, 'tools', 'migration-copilot', 'src', 'cli.mjs')), false);
+    assert.equal(await pathMissing(join(cwd, 'tools', 'migration-copilot', 'test', 'cli.test.mjs')), false);
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }

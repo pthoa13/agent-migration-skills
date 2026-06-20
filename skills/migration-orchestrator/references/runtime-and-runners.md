@@ -121,9 +121,9 @@ MIGRATION_COPILOT_SEED_COMMAND="node tools/migration-copilot/runners/file-seed-h
 
 Compare `target-results.json` against `source-results.json` (preferred) or `expected`, per each case's `comparison` rules, then reconcile. Alternatively, the target stack's in-process test harness can host the cases; the HTTP runner above is the language-agnostic default.
 
-## CLI wrapper (future 0.2.x)
+## CLI wrapper
 
-Version `0.1.x` of `agent-migration-skills` installs the registry metadata and deterministic runners, not the full `migration-copilot` CLI. After the generic CLI ships in `0.2.x`, the same runs will also be available through a command like:
+When installed with `--with-tools`, `agent-migration-skills` includes the generic `migration-copilot` CLI. The same runs can go through the CLI, which also writes invocation artifacts:
 
 ```bash
 node tools/migration-copilot/bin/migration-copilot.mjs run-source \
@@ -131,4 +131,4 @@ node tools/migration-copilot/bin/migration-copilot.mjs run-source \
   --source-runner-command "node tools/migration-copilot/runners/http-golden-runner.mjs"
 ```
 
-For `0.1.x`, use the direct runner commands above. The CLI wrapper remains documented here as the target shape for the generic CLI release.
+Use the direct runner for clarity when debugging raw HTTP behavior; use the CLI when you want standardized invocation artifacts and workspace validation.

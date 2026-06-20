@@ -51,11 +51,33 @@ Use `--cwd <path>` to install into another project directory.
 Use `--with-tools` to copy migration-copilot runtime support into the project:
 
 ```text
+tools/migration-copilot/bin/
 tools/migration-copilot/registry/
 tools/migration-copilot/runners/
+tools/migration-copilot/src/
+tools/migration-copilot/test/
 ```
 
-The registry files document agent/skill routing metadata. The runner files execute characterization and parity cases. Version `0.1.x` intentionally does not install the unreleased full CLI folders (`bin/`, `src/`, `test/`); those are planned for a later generic `0.2.x` CLI release after RancherHub-specific assumptions are removed.
+The registry files document agent/skill routing metadata. The runner files execute characterization and parity cases. The `bin/` and `src/` folders provide the generic `migration-copilot` CLI for workspace initialization, validation, registry inspection, and external runner execution.
+
+## Migration Copilot CLI
+
+After installing with `--with-tools`, use the local CLI from the project:
+
+```bash
+node tools/migration-copilot/bin/migration-copilot.mjs init --workflow auth --target csharp --source-root src/api --target-root target/AuthService
+node tools/migration-copilot/bin/migration-copilot.mjs validate-workspace --workflow auth --workspace migration/auth
+node tools/migration-copilot/bin/migration-copilot.mjs list-registry
+```
+
+The package also exposes a binary when used directly through npm:
+
+```bash
+npx -p agent-migration-skills migration-copilot init --workflow auth --target csharp
+npx -p agent-migration-skills migration-copilot validate-workspace --workflow auth
+```
+
+The CLI is intentionally generic. It creates and validates migration workspace artifacts, but it does not recover business rules or generate target code by itself; agents and skills still do the reasoning-heavy work.
 
 ## Included Agents
 
@@ -99,7 +121,7 @@ npm test
 node bin/agent-migration-skills.mjs doctor --cwd .
 ```
 
-## Roadmap
+## Version Notes
 
 - `0.1.x`: installer, agents, skills, migration-copilot registry metadata, deterministic runners.
-- `0.2.x`: generic `migration-copilot` CLI after `tools/migration-copilot/src` and `bin` are refactored away from project-specific assumptions.
+- `0.2.x`: generic `migration-copilot` CLI added, including `init`, `validate-workspace`, `list-registry`, `run-source`, and `run-target`.
