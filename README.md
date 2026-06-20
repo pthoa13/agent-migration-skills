@@ -7,19 +7,19 @@ Portable agents and skills for evidence-driven, doc-less software migrations. Th
 Use dry-run first:
 
 ```bash
-npx github:ptrhoa/agent-migration-skills install --target claude --scope local --with-tools --dry-run
+npx agent-migration-skills install --target claude --scope local --with-tools --dry-run
 ```
 
 Install into the current project:
 
 ```bash
-npx github:ptrhoa/agent-migration-skills install --target claude --scope local --with-tools
+npx agent-migration-skills install --target claude --scope local --with-tools
 ```
 
-After publishing to npm, the same command becomes:
+GitHub installs are also supported:
 
 ```bash
-npx agent-migration-skills install --target claude --scope local --with-tools
+npx github:pthoa13/agent-migration-skills install --target claude --scope local --with-tools
 ```
 
 The installer refuses to overwrite existing files unless you pass `--force`.
@@ -39,16 +39,23 @@ Agents are Claude Code subagents, so `copilot` and `codex` targets install skill
 ## Commands
 
 ```bash
-npx github:ptrhoa/agent-migration-skills list
-npx github:ptrhoa/agent-migration-skills doctor --target claude --scope local
-npx github:ptrhoa/agent-migration-skills install --target claude --scope local --dry-run
-npx github:ptrhoa/agent-migration-skills install --target claude --scope local --with-tools
-npx github:ptrhoa/agent-migration-skills install --target claude --scope local --force
+npx agent-migration-skills list
+npx agent-migration-skills doctor --target claude --scope local
+npx agent-migration-skills install --target claude --scope local --dry-run
+npx agent-migration-skills install --target claude --scope local --with-tools
+npx agent-migration-skills install --target claude --scope local --force
 ```
 
 Use `--cwd <path>` to install into another project directory.
 
-Use `--with-tools` to copy deterministic runner helpers into `tools/migration-copilot/runners`. The migration skills reference these runners when validating source and target behavior.
+Use `--with-tools` to copy migration-copilot runtime support into the project:
+
+```text
+tools/migration-copilot/registry/
+tools/migration-copilot/runners/
+```
+
+The registry files document agent/skill routing metadata. The runner files execute characterization and parity cases. Version `0.1.x` intentionally does not install the unreleased full CLI folders (`bin/`, `src/`, `test/`); those are planned for a later generic `0.2.x` CLI release after RancherHub-specific assumptions are removed.
 
 ## Included Agents
 
@@ -92,3 +99,7 @@ npm test
 node bin/agent-migration-skills.mjs doctor --cwd .
 ```
 
+## Roadmap
+
+- `0.1.x`: installer, agents, skills, migration-copilot registry metadata, deterministic runners.
+- `0.2.x`: generic `migration-copilot` CLI after `tools/migration-copilot/src` and `bin` are refactored away from project-specific assumptions.

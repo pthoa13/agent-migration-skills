@@ -1,0 +1,72 @@
+{
+  "skills": [
+    {
+      "id": "init-workspace",
+      "description": "Create migration workspace and initial pipeline state."
+    },
+    {
+      "id": "project-intake",
+      "description": "Detect repo shape, language, framework, tests, APIs, DB, docs, and deployments."
+    },
+    {
+      "id": "mcp-index-audit",
+      "description": "Check Graph MCP, Mind MCP, Qdrant, Neo4j, and Living Docs readiness."
+    },
+    {
+      "id": "knowledge-recovering",
+      "description": "Recover module map, API inventory, domain model, database model, and workflows."
+    },
+    {
+      "id": "spec-recovery",
+      "description": "Create evidence-backed recovered specs."
+    },
+    {
+      "id": "living-docs-linking",
+      "description": "Link spec, source, behavior, tests, target code, and gaps."
+    },
+    {
+      "id": "impact-analysis",
+      "description": "Trace dependency impact, risk, and test scope."
+    },
+    {
+      "id": "behavior-extraction",
+      "description": "Extract machine-readable behavior cards."
+    },
+    {
+      "id": "characterization-test-generation",
+      "description": "Generate golden API, DB, adapter, and security test cases."
+    },
+    {
+      "id": "runtime-profile-generation",
+      "description": "Generate source and target runtime start, health, seed, and runner profile."
+    },
+    {
+      "id": "source-test-runner",
+      "description": "Run or simulate source characterization cases and record observed behavior."
+    },
+    {
+      "id": "target-architecture-generation",
+      "description": "Generate C#/.NET target architecture."
+    },
+    {
+      "id": "migration-codegen",
+      "description": "Generate target scaffold and migrated code."
+    },
+    {
+      "id": "target-test-runner",
+      "description": "Run or simulate target characterization cases and record target behavior."
+    },
+    {
+      "id": "parity-compare",
+      "description": "Compare source and target results and emit parity/gap artifacts."
+    },
+    {
+      "id": "fit-gap-reconciliation",
+      "description": "Compare source and target results, classify gaps, and record decisions."
+    },
+    {
+      "id": "document-writer",
+      "description": "Generate polished migration reports and documentation."
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "agents": [
+    {
+      "id": "migration_orchestrator",
+      "role": "Owns pipeline state, gates, and command routing.",
+      "allowedSkills": [
+        "init-workspace",
+        "project-intake",
+        "mcp-index-audit"
+      ]
+    },
+    {
+      "id": "knowledge_recovery_agent",
+      "role": "Recovers module, API, entity, database, and workflow knowledge.",
+      "allowedSkills": [
+        "knowledge-recovering",
+        "living-docs-linking"
+      ]
+    },
+    {
+      "id": "requirement_spec_analyst",
+      "role": "Converts recovered knowledge into evidence-backed specs.",
+      "allowedSkills": [
+        "spec-recovery",
+        "document-writer",
+        "living-docs-linking"
+      ]
+    },
+    {
+      "id": "impact_mapper_agent",
+      "role": "Maps dependency impact, risk, and migration order.",
+      "allowedSkills": [
+        "impact-analysis",
+        "living-docs-linking"
+      ]
+    },
+    {
+      "id": "behavior_test_agent",
+      "role": "Extracts behaviors and generates characterization tests.",
+      "allowedSkills": [
+        "behavior-extraction",
+        "characterization-test-generation",
+        "runtime-profile-generation",
+        "source-test-runner"
+      ]
+    },
+    {
+      "id": "migration_engineer_agent",
+      "role": "Generates target architecture and migrated code.",
+      "allowedSkills": [
+        "target-architecture-generation",
+        "migration-codegen"
+      ]
+    },
+    {
+      "id": "fit_gap_reconciliation_agent",
+      "role": "Compares source and target behavior and reconciles gaps.",
+      "allowedSkills": [
+        "target-test-runner",
+        "parity-compare",
+        "fit-gap-reconciliation",
+        "living-docs-linking",
+        "document-writer"
+      ]
+    }
+  ]
+}
